@@ -17,7 +17,7 @@ export const STATUS_LABELS: Record<number, string> = {
 
 export const STATUS_COLORS: Record<number, string> = {
   0: 'text-[var(--muted)]',
-  1: 'text-[var(--accent)]',
+  1: 'text-[var(--ink)]',
   2: 'text-[var(--success)]',
   3: 'text-[var(--muted)]',
 }

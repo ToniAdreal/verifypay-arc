@@ -1,11 +1,11 @@
 import React, { useState, useCallback } from 'react'
-import { Shield } from 'lucide-react'
 import { useAccount, useSwitchChain } from 'wagmi'
-import { ChainBar } from './components/ChainBar'
+import { ChainBar, ConnectPill } from './components/ChainBar'
 import { ContractBar } from './components/ContractBar'
 import { PayerPanel } from './components/PayerPanel'
 import { VerifierPanel } from './components/VerifierPanel'
 import { ReleasePanel } from './components/ReleasePanel'
+import { RefundPanel } from './components/RefundPanel'
 import { EscrowTable } from './components/EscrowTable'
 import { ActivityLog } from './components/ActivityLog'
 import type { LogEntry } from './types'
@@ -84,82 +84,77 @@ export default function App() {
   }, [])
 
   return (
-    <div className="min-h-dvh" style={{ background: 'var(--bg-gradient)' }}>
-      {/* ── Mainnet warning banner ───────────────────────────────────────── */}
-      {isMainnet && (
-        <div className="w-full bg-amber-500/15 border-b border-amber-500/30 px-4 py-2 flex items-center justify-center gap-2 flex-wrap">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 uppercase tracking-widest">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            MAINNET — real USDC
-          </span>
-          <span className="text-xs text-amber-400/70">
-            Transactions on this network use real funds and are irreversible.
-          </span>
-        </div>
-      )}
-
+    <div className="min-h-dvh" style={{ background: 'var(--bg)' }}>
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--surface)] backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3 flex-wrap">
-          <div className="flex items-center gap-2 mr-auto">
-            <Shield size={18} className="text-[var(--accent)]" />
-            <span className="display font-semibold text-sm text-[var(--ink)] tracking-tight">
-              VerifyPay Escrow
-            </span>
+      <header className="border-b border-[var(--border)]">
+        <div className="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
+          <img src={`${import.meta.env.BASE_URL}brand/lockup.png`} alt="VerifyPay" className="h-8 md:h-9 w-auto" />
+          <ConnectPill />
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-5 md:px-8 py-8 flex flex-col gap-8">
+        {/* Network + contract */}
+        <div className="flex flex-col md:flex-row md:items-center gap-4">
+          <div className="flex items-center gap-3">
+            <ChainBar selectedChainId={selectedChainId} onSelectChain={handleSelectChain} showConnect={false} />
             {isMainnet && (
-              <span className="ml-1 inline-flex items-center gap-1 rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-400 uppercase tracking-widest border border-amber-500/30">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+              <span className="rounded-md border border-[var(--border-strong)] px-2 py-1 text-[11px] font-semibold tracking-widest text-[var(--ink-2)] uppercase">
                 Mainnet
               </span>
             )}
           </div>
-          <ChainBar
-            selectedChainId={selectedChainId}
-            onSelectChain={handleSelectChain}
-          />
+          <div className="md:flex-1 md:max-w-xl">
+            <ContractBar
+              contractAddress={effectiveAddress}
+              selectedChainId={selectedChainId}
+              onAddressChange={(addr) => setContractOverride(addr)}
+            />
+          </div>
         </div>
-      </header>
 
-      {/* ── Main layout ─────────────────────────────────────────────────── */}
-      <main className="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Title + escrows */}
+        <section className="flex flex-col gap-3">
+          <h1 className="display text-4xl md:text-5xl font-semibold text-[var(--ink)]">Escrows</h1>
+          <p className="text-sm text-[var(--muted)] max-w-3xl">
+            USDC escrow with verification. Funds release to the payee only when a verifier signs a PASS. After expiry, the payer can refund.
+            {isMainnet && ' Mainnet transactions use real USDC and are irreversible.'}
+          </p>
+          <EscrowTable contractAddress={effectiveAddress} selectedChainId={selectedChainId} />
+        </section>
 
-        {/* Left column */}
-        <div className="flex flex-col gap-4 lg:col-span-2">
-          <ContractBar
-            contractAddress={effectiveAddress}
-            selectedChainId={selectedChainId}
-            onAddressChange={(addr) => setContractOverride(addr)}
-          />
-
+        {/* Actions */}
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
           <PayerPanel
             contractAddress={effectiveAddress}
             selectedChainId={selectedChainId}
             addLog={addLog}
             onEscrowCreated={(id) => setLastEscrowId(id)}
           />
-
-          <VerifierPanel
-            contractAddress={effectiveAddress}
-            selectedChainId={selectedChainId}
-            prefillEscrowId={lastEscrowId}
-          />
-
           <ReleasePanel
             contractAddress={effectiveAddress}
             selectedChainId={selectedChainId}
             addLog={addLog}
             prefillEscrowId={lastEscrowId}
           />
-        </div>
-
-        {/* Right column */}
-        <div className="flex flex-col gap-4">
-          <EscrowTable
+          <RefundPanel
             contractAddress={effectiveAddress}
             selectedChainId={selectedChainId}
+            addLog={addLog}
+            prefillEscrowId={lastEscrowId}
           />
+        </section>
+
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+          <div className="lg:col-span-2">
+            <VerifierPanel
+              contractAddress={effectiveAddress}
+              selectedChainId={selectedChainId}
+              prefillEscrowId={lastEscrowId}
+            />
+          </div>
           <ActivityLog entries={log} />
-        </div>
+        </section>
       </main>
     </div>
   )
