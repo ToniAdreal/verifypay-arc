@@ -26,7 +26,7 @@ export function ContractBar({ contractAddress, selectedChainId, onAddressChange 
   const chainLabel = selectedChainId === 5042 ? 'Mainnet default' : 'Testnet default'
 
   return (
-    <div className="card flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
         <span className="label">Contract</span>
         {explorerUrl && (
@@ -43,7 +43,7 @@ export function ContractBar({ contractAddress, selectedChainId, onAddressChange 
 
       <div className="flex gap-2">
         <input
-          className="field flex-1 mono text-xs"
+          className="field flex-1 mono text-xs min-w-0"
           value={displayed}
           onChange={(e) => {
             const v = e.target.value
@@ -75,7 +75,7 @@ export function ContractBar({ contractAddress, selectedChainId, onAddressChange 
         <summary className="cursor-pointer hover:text-[var(--ink)] select-none">
           Deploy a new instance from my wallet
         </summary>
-        <div className="mt-2 p-3 rounded-lg bg-[var(--surface-muted)] text-[var(--ink-2)] leading-relaxed">
+        <div className="mt-2 p-3 rounded-lg border border-[var(--border)] text-[var(--ink-2)] leading-relaxed">
           <p>Run the following in your local checkout, then paste the resulting address above:</p>
           <pre className="mono text-[11px] mt-2 whitespace-pre-wrap break-all bg-[var(--surface)] p-2 rounded">
 {`forge build

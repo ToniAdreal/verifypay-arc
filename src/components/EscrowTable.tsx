@@ -88,110 +88,76 @@ export function EscrowTable({ contractAddress, selectedChainId }: Props) {
   // explorerTx is available for future use; suppress unused-var by referencing it
   void explorerTx
 
+  const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
+  const AddrLink = ({ a }: { a: string }) => (
+    <a href={addrUrl(a)} target="_blank" rel="noopener" className="mono text-[var(--ink-2)] hover:text-[var(--ink)] inline-flex items-center gap-1">
+      {short(a)}
+      <ExternalLink size={9} />
+    </a>
+  )
+  const hashOf = (h: string) => (h && h !== ZERO_HASH ? `${h.slice(0, 10)}…${h.slice(-6)}` : '—')
+
   return (
-    <div className="card flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-sm text-[var(--ink)]">Escrows</h2>
-        <span className="text-xs text-[var(--muted)] tabular-nums">{count} total</span>
-      </div>
-
+    <div className="flex flex-col gap-2">
       {count === 0 ? (
-        <p className="text-xs text-[var(--muted)] py-3 text-center">No escrows yet</p>
+        <div className="rounded-2xl border border-[var(--border)] py-8 text-center text-sm text-[var(--muted)]">No escrows yet</div>
       ) : (
-        <div className="overflow-x-auto -mx-1">
-          <table className="w-full text-xs border-collapse min-w-[640px]">
-            <thead>
-              <tr className="text-left text-[var(--muted)] border-b border-[var(--border)]">
-                <th className="pb-2 pr-3 font-medium">ID</th>
-                <th className="pb-2 pr-3 font-medium">Amount</th>
-                <th className="pb-2 pr-3 font-medium">Status</th>
-                <th className="pb-2 pr-3 font-medium">Deadline</th>
-                <th className="pb-2 pr-3 font-medium">Payer</th>
-                <th className="pb-2 pr-3 font-medium">Payee</th>
-                <th className="pb-2 pr-3 font-medium">Verifier</th>
-                <th className="pb-2 font-medium">Deliverable hash</th>
-              </tr>
-            </thead>
-            <tbody>
-              {escrowRows.map((e) => (
-                <tr
-                  key={e.id}
-                  className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-muted)]/40"
-                >
-                  <td className="py-2 pr-3 tabular-nums font-medium">#{e.id}</td>
-
-                  <td className="py-2 pr-3 tabular-nums whitespace-nowrap">
-                    {formatUnits(e.amount, 6)} USDC
-                  </td>
-
-                  <td className={`py-2 pr-3 font-medium whitespace-nowrap ${STATUS_COLORS[e.status]}`}>
-                    {STATUS_LABELS[e.status] ?? '?'}
-                  </td>
-
-                  <td className={`py-2 pr-3 tabular-nums whitespace-nowrap ${
-                    e.expired && e.status === 1 ? 'text-[var(--danger)]' : 'text-[var(--ink-2)]'
-                  }`}>
-                    {e.deadlineDate.toLocaleString()}
-                  </td>
-
-                  {/* Payer */}
-                  <td className="py-2 pr-3 font-mono">
-                    <a
-                      href={addrUrl(e.payer)}
-                      target="_blank"
-                      rel="noopener"
-                      className="text-[var(--muted)] hover:text-[var(--ink)] flex items-center gap-1"
-                    >
-                      {e.payer.slice(0, 6)}…{e.payer.slice(-4)}
-                      <ExternalLink size={9} />
-                    </a>
-                  </td>
-
-                  {/* Payee */}
-                  <td className="py-2 pr-3 font-mono">
-                    <a
-                      href={addrUrl(e.payee)}
-                      target="_blank"
-                      rel="noopener"
-                      className="text-[var(--muted)] hover:text-[var(--ink)] flex items-center gap-1"
-                    >
-                      {e.payee.slice(0, 6)}…{e.payee.slice(-4)}
-                      <ExternalLink size={9} />
-                    </a>
-                  </td>
-
-                  {/* Verifier */}
-                  <td className="py-2 pr-3 font-mono">
-                    <a
-                      href={addrUrl(e.verifier)}
-                      target="_blank"
-                      rel="noopener"
-                      className="text-[var(--muted)] hover:text-[var(--ink)] flex items-center gap-1"
-                    >
-                      {e.verifier.slice(0, 6)}…{e.verifier.slice(-4)}
-                      <ExternalLink size={9} />
-                    </a>
-                  </td>
-
-                  {/* Deliverable hash — only meaningful for Released escrows */}
-                  <td className="py-2 font-mono">
-                    {e.deliverableHash && e.deliverableHash !== ZERO_HASH ? (
-                      <span
-                        className="text-[var(--muted)] text-[10px] break-all"
-                        title={e.deliverableHash}
-                      >
-                        {e.deliverableHash.slice(0, 10)}…{e.deliverableHash.slice(-6)}
-                      </span>
-                    ) : (
-                      <span className="text-[var(--surface-muted)]">—</span>
-                    )}
-                  </td>
+        <>
+          {/* Desktop table */}
+          <div className="hidden md:block rounded-2xl border border-[var(--border)] overflow-hidden">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="text-left text-[var(--ink-2)] border-b border-[var(--border)]">
+                  <th className="px-5 py-3 font-medium">ID</th>
+                  <th className="px-3 py-3 font-medium">Payer</th>
+                  <th className="px-3 py-3 font-medium">Payee</th>
+                  <th className="px-3 py-3 font-medium text-right">Amount (USDC)</th>
+                  <th className="px-3 py-3 font-medium">Expiry</th>
+                  <th className="px-5 py-3 font-medium">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {escrowRows.map((e) => (
+                  <tr key={e.id} className="border-b border-[var(--border)] last:border-0 align-top">
+                    <td className="px-5 py-3 tabular-nums mono">#{e.id}</td>
+                    <td className="px-3 py-3"><AddrLink a={e.payer} /></td>
+                    <td className="px-3 py-3">
+                      <AddrLink a={e.payee} />
+                      <div className="text-[11px] text-[var(--subtle)] mt-0.5">verifier <span className="mono">{short(e.verifier)}</span></div>
+                    </td>
+                    <td className="px-3 py-3 tabular-nums text-right whitespace-nowrap">{formatUnits(e.amount, 6)}</td>
+                    <td className={`px-3 py-3 tabular-nums whitespace-nowrap ${e.expired && e.status === 1 ? 'text-[var(--danger)]' : 'text-[var(--ink-2)]'}`}>
+                      {e.deadlineDate.toLocaleString()}
+                    </td>
+                    <td className="px-5 py-3">
+                      <span className={`font-medium ${STATUS_COLORS[e.status]}`}>{STATUS_LABELS[e.status] ?? '?'}</span>
+                      {e.status === 2 && <div className="mono text-[11px] text-[var(--subtle)] mt-0.5" title={e.deliverableHash}>{hashOf(e.deliverableHash)}</div>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile cards */}
+          <div className="md:hidden flex flex-col gap-3">
+            {escrowRows.map((e) => (
+              <div key={e.id} className="rounded-2xl border border-[var(--border)] p-4 flex flex-col gap-2 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="mono">#{e.id}</span>
+                  <span className={`font-medium ${STATUS_COLORS[e.status]}`}>{STATUS_LABELS[e.status] ?? '?'}</span>
+                </div>
+                <div className="text-xl tabular-nums font-semibold">{formatUnits(e.amount, 6)} <span className="text-sm font-normal text-[var(--muted)]">USDC</span></div>
+                <div className="flex justify-between text-[var(--muted)]"><span>Payer</span><AddrLink a={e.payer} /></div>
+                <div className="flex justify-between text-[var(--muted)]"><span>Payee</span><AddrLink a={e.payee} /></div>
+                <div className="flex justify-between text-[var(--muted)]"><span>Verifier</span><AddrLink a={e.verifier} /></div>
+                <div className="flex justify-between text-[var(--muted)]"><span>Expiry</span><span className="tabular-nums text-[var(--ink-2)]">{e.deadlineDate.toLocaleString()}</span></div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
+      <span className="text-xs text-[var(--subtle)] tabular-nums">{count} total</span>
     </div>
   )
 }

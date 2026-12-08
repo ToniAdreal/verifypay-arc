@@ -111,7 +111,7 @@ export function VerifierPanel({ contractAddress, selectedChainId, prefillEscrowI
 
   return (
     <div className="card flex flex-col gap-4">
-      <h2 className="font-semibold text-sm text-[var(--ink)]">Verifier — Sign PASS</h2>
+      <h2 className="display text-2xl font-semibold text-[var(--ink)]">Verifier — Sign PASS</h2>
 
       {/* VerifyGate JSON paste */}
       <div className="flex flex-col gap-2">
@@ -135,7 +135,7 @@ export function VerifierPanel({ contractAddress, selectedChainId, prefillEscrowI
       <div className="border-t border-[var(--border)]" />
 
       {/* Manual fields */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 ">
         <label className="flex flex-col gap-1">
           <span className="label">Escrow ID</span>
           <input
@@ -165,7 +165,7 @@ export function VerifierPanel({ contractAddress, selectedChainId, prefillEscrowI
 
       {/* passDigest preview — shows with no wallet */}
       {digest && (
-        <div className="rounded-lg bg-[var(--surface-muted)] p-2 text-[10px] text-[var(--muted)]">
+        <div className="rounded-lg border border-[var(--border)] p-2 text-[10px] text-[var(--muted)]">
           <span className="label text-[10px]">EIP-712 digest (passDigest)</span>
           <p className="mono break-all mt-0.5">{digest as string}</p>
         </div>
@@ -173,12 +173,12 @@ export function VerifierPanel({ contractAddress, selectedChainId, prefillEscrowI
 
       {/* Wallet gate for signing */}
       {!isConnected ? (
-        <div className="flex items-center gap-2 text-xs text-[var(--muted)] rounded-lg bg-[var(--surface-muted)] px-3 py-2">
+        <div className="flex items-center gap-2 text-xs text-[var(--muted)] rounded-lg border border-[var(--border)] px-3 py-2">
           <Wallet size={13} />
           Connect a wallet to sign PASS attestations
         </div>
       ) : !onCorrectChain ? (
-        <div className="flex items-center gap-2 text-xs text-[var(--danger)] rounded-lg bg-[var(--surface-muted)] px-3 py-2">
+        <div className="flex items-center gap-2 text-xs text-[var(--danger)] rounded-lg border border-[var(--border)] px-3 py-2">
           <AlertCircle size={13} />
           Switch your wallet to the selected network to sign
         </div>
@@ -193,7 +193,7 @@ export function VerifierPanel({ contractAddress, selectedChainId, prefillEscrowI
       )}
 
       {signature && (
-        <div className="rounded-lg bg-[var(--surface-muted)] p-3 flex flex-col gap-2">
+        <div className="rounded-lg border border-[var(--border)] p-3 flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <span className="label text-[10px]">Signature</span>
             <button

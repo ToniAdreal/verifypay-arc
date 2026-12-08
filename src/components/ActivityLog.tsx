@@ -19,14 +19,14 @@ const icons = {
 export function ActivityLog({ entries }: Props) {
   if (entries.length === 0) return (
     <div className="card">
-      <h2 className="font-semibold text-sm text-[var(--ink)] mb-3">Activity</h2>
+      <h2 className="display text-2xl font-semibold text-[var(--ink)] mb-3">Activity</h2>
       <p className="text-xs text-[var(--muted)] text-center py-3">No activity yet</p>
     </div>
   )
 
   return (
     <div className="card flex flex-col gap-3">
-      <h2 className="font-semibold text-sm text-[var(--ink)]">Activity</h2>
+      <h2 className="display text-2xl font-semibold text-[var(--ink)]">Activity</h2>
       <ul className="flex flex-col gap-2">
         {[...entries].reverse().map((e) => (
           <li key={e.id} className="flex items-start gap-2">

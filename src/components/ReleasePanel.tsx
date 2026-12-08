@@ -34,7 +34,7 @@ export function ReleasePanel({
 }: Props) {
   const { address, chainId: walletChainId, isConnected } = useAccount()
   const { switchChain } = useSwitchChain()
-  const publicClient = usePublicClient()
+  const publicClient = usePublicClient({ chainId: selectedChainId })
   const fees = useDynamicFees()
 
   const onCorrectChain = isConnected && walletChainId === selectedChainId
@@ -100,19 +100,6 @@ export function ReleasePanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [releaseSuccess])
 
-  // ── refund ────────────────────────────────────────────────────────────────
-  const { writeContract: doRefund, data: refHash, isPending: refunding, error: refundErr } =
-    useWriteContract()
-  const { isLoading: refundConfirming, isSuccess: refundSuccess } =
-    useWaitForTransactionReceipt({ hash: refHash })
-
-  React.useEffect(() => {
-    if (refundSuccess && refHash) {
-      addLog({ kind: 'success', label: `Refunded escrow #${escrowId}`, txHash: refHash, chainId: selectedChainId })
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refundSuccess])
-
   function handleRelease() {
     if (!onCorrectChain || !safeId || !safeHash || !safeSig) return
     doRelease({
@@ -126,24 +113,11 @@ export function ReleasePanel({
     })
   }
 
-  function handleRefund() {
-    if (!onCorrectChain || !safeId) return
-    doRefund({
-      address: contractAddress as `0x${string}`,
-      abi: ESCROW_ABI,
-      functionName: 'refund',
-      args: [safeId],
-      maxFeePerGas: fees.maxFeePerGas,
-      maxPriorityFeePerGas: fees.maxPriorityFeePerGas,
-      chainId: selectedChainId,
-    })
-  }
-
   return (
     <div className="card flex flex-col gap-4">
-      <h2 className="font-semibold text-sm text-[var(--ink)]">Release / Refund</h2>
+      <div><h2 className="display text-2xl font-semibold text-[var(--ink)]">Release with PASS</h2><p className="text-sm text-[var(--muted)] mt-1">Release funds to the payee by providing a verifier PASS for the deliverable.</p></div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4">
         <label className="flex flex-col gap-1">
           <span className="label">Escrow ID</span>
           <input
@@ -153,7 +127,7 @@ export function ReleasePanel({
             placeholder="1"
           />
         </label>
-        <label className="flex flex-col gap-1 sm:col-span-2">
+        <label className="flex flex-col gap-1">
           <span className="label">Deliverable hash (bytes32)</span>
           <input
             className="field mono text-xs"
@@ -162,7 +136,7 @@ export function ReleasePanel({
             placeholder="0x…"
           />
         </label>
-        <label className="flex flex-col gap-1 sm:col-span-2">
+        <label className="flex flex-col gap-1">
           <span className="label">Verifier signature (65-byte hex)</span>
           <textarea
             className="field mono text-xs resize-none h-16"
@@ -188,7 +162,7 @@ export function ReleasePanel({
           disabled={simulating || !safeId || !safeHash || !safeSig || !publicClient}
         >
           {simulating && <Spin size={12} className="animate-spin" />}
-          Simulate (staticCall)
+          Simulate
         </button>
         {simResult && (
           <div className={`flex items-center gap-1.5 text-xs ${simResult.ok ? 'text-[var(--success)]' : 'text-[var(--danger)]'}`}>
@@ -202,7 +176,7 @@ export function ReleasePanel({
       {!isConnected ? (
         <div className="flex items-center gap-2 text-xs text-[var(--muted)] rounded-lg bg-[var(--surface-muted)] px-3 py-2">
           <Wallet size={13} />
-          Connect a wallet to release or refund escrows
+          Connect a wallet to release escrows
         </div>
       ) : !onCorrectChain ? (
         <div className="flex items-center gap-2 text-xs text-[var(--danger)] rounded-lg bg-[var(--surface-muted)] px-3 py-2">
@@ -226,26 +200,13 @@ export function ReleasePanel({
             {releaseSuccess && <CheckCircle2 size={13} />}
             Release
           </button>
-          <button
-            className="btn-ghost flex items-center gap-2 text-[var(--danger)] border-[var(--danger)]/30 hover:bg-[var(--danger)]/10"
-            onClick={handleRefund}
-            disabled={refunding || refundConfirming || !safeId}
-          >
-            {(refunding || refundConfirming) && <Spin size={13} className="animate-spin" />}
-            {refundSuccess && <CheckCircle2 size={13} />}
-            Refund (payer only)
-          </button>
         </div>
       )}
 
       {(releasing || releaseConfirming) && (
         <p className="status-info">{releasing ? 'Waiting for wallet…' : 'Confirming release…'}</p>
       )}
-      {(refunding || refundConfirming) && (
-        <p className="status-info">{refunding ? 'Waiting for wallet…' : 'Confirming refund…'}</p>
-      )}
       {releaseErr && <p className="status-error">{decodeEscrowError(releaseErr)}</p>}
-      {refundErr  && <p className="status-error">{decodeEscrowError(refundErr)}</p>}
     </div>
   )
 }

@@ -124,13 +124,13 @@ export function PayerPanel({ contractAddress, selectedChainId, addLog, onEscrowC
   return (
     <div className="card flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-sm text-[var(--ink)]">Payer — Create Escrow</h2>
+        <h2 className="display text-2xl font-semibold text-[var(--ink)]">Payer — Create Escrow</h2>
         {onCorrectChain && (
           <span className="text-xs text-[var(--muted)] tabular-nums">{balanceFormatted} USDC</span>
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 ">
         <label className="flex flex-col gap-1">
           <span className="label">Payee address</span>
           <input className="field" value={payee} onChange={(e) => setPayee(e.target.value)} placeholder="0x…" />
@@ -155,7 +155,7 @@ export function PayerPanel({ contractAddress, selectedChainId, addLog, onEscrowC
             onChange={(e) => setDeadlineMins(e.target.value)} />
           {deadlineTooShort && <span className="text-xs text-[var(--danger)]">Minimum deadline is 1 minute (60 s)</span>}
         </label>
-        <label className="flex flex-col gap-1 sm:col-span-2">
+        <label className="flex flex-col gap-1">
           <span className="label">Work spec text → keccak256</span>
           <textarea
             className="field resize-none h-16 text-xs"
@@ -173,12 +173,12 @@ export function PayerPanel({ contractAddress, selectedChainId, addLog, onEscrowC
 
       {/* Wallet gate */}
       {!isConnected ? (
-        <div className="flex items-center gap-2 text-xs text-[var(--muted)] rounded-lg bg-[var(--surface-muted)] px-3 py-2">
+        <div className="flex items-center gap-2 text-xs text-[var(--muted)] rounded-lg border border-[var(--border)] px-3 py-2">
           <Wallet size={13} />
           Connect a wallet to approve USDC and create escrows
         </div>
       ) : !onCorrectChain ? (
-        <div className="flex items-center gap-2 text-xs text-[var(--danger)] rounded-lg bg-[var(--surface-muted)] px-3 py-2">
+        <div className="flex items-center gap-2 text-xs text-[var(--danger)] rounded-lg border border-[var(--border)] px-3 py-2">
           <AlertCircle size={13} />
           Switch your wallet to the selected network
           <button
